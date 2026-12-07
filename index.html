@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kauê Anjos Desktop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+/* VOICE: um sistema operacional pessoal — brincalhão na forma, sério no conteúdo
+   IDEA: o portfólio é um desktop; projetos são pastas, descrições são terminais
+   PICTURE: o próprio desktop, com janelas quadradas e sombras duras
+   COLOUR and TYPE: cinza claro, vermelho #a22a26, barra #343a43, amarelo de pasta; JetBrains Mono no sistema, Inter nas janelas
+   LAYOUT: área de trabalho em tela cheia; janelas arrastáveis no desktop, empilhadas no celular */
+:root{color-scheme:light;
+  --desktop-bg:#f4f4f4;--topbar-bg:#343a43;--topbar-ink:#fff;--brand-red:#a22a26;--brand-red-ink:#fff;
+  --window-bg:#fafafa;--ink:#111;--shadow-ink:#000;--control-bg:#fff;--folder-yellow:#ffc61a;
+  --terminal-bg:#3f3f41;--terminal-ink:#f2f2f2;
+  --sans:Inter,system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;
+  --shadow-window:-6px 6px 0 var(--shadow-ink);--shadow-control:-4px 4px 0 var(--shadow-ink)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--desktop-bg);color:var(--ink);font:16px/1.5 var(--sans);overflow:hidden}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brand-red);outline-offset:2px}
+
+/* top bar */
+.topbar{position:fixed;inset:0 0 auto 0;height:48px;background:var(--topbar-bg);color:var(--topbar-ink);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 20px 0 32px;z-index:9000}
+.clock{font:16px var(--sans);font-variant-numeric:tabular-nums}
+.title{font:16px var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{justify-self:end;height:40px;min-width:44px;padding:4px 6px;background:none;border:0;display:grid;place-items:center;cursor:pointer}
+.badge{color:#fff;--brand-red:#e5574e}.badge svg{height:34px;width:auto;display:block}
+.badge:hover,.badge[aria-expanded=true]{background:#4a515c}
+.menu{position:fixed;top:48px;right:12px;z-index:9001;width:260px;background:var(--window-bg);box-shadow:var(--shadow-window);border-top:4px solid var(--brand-red);padding:6px 0;font:14px var(--sans)}
+.menu[hidden]{display:none}
+.menu h3{margin:6px 14px 4px;font:600 12px var(--mono);color:#555}
+.menu button{width:100%;display:flex;align-items:center;gap:12px;padding:8px 14px;background:none;border:0;text-align:left;cursor:pointer;min-height:44px}
+.menu button:hover{background:#ececec}
+.menu button svg{width:40px;height:34px;flex:none}
+.menu button[aria-checked=true]::after{content:"";margin-left:auto;width:8px;height:8px;background:var(--brand-red)}
+.menu hr{border:0;border-top:1px solid #ddd;margin:6px 0}
+
+/* desktop */
+.desktop{position:fixed;inset:48px 0 0 0;z-index:2}
+.wallpaper{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;user-select:none}
+.wall{display:flex;flex-direction:column;align-items:center;gap:clamp(18px,3vh,32px);color:var(--brand-red);text-align:center;padding:0 16px}
+.wall .art svg{display:block;height:auto}
+.wall{flex-direction:row;text-align:left;gap:clamp(12px,2vw,24px)}
+.wall .art{color:var(--ink)}
+.wall .art svg{width:clamp(96px,12vw,150px)}
+.wall b{display:block;font:600 clamp(40px,7vw,84px)/1 var(--sans);letter-spacing:-.035em}
+.wall small{display:block;font:400 clamp(12px,1.3vw,15px)/1.4 var(--mono);color:#666;margin-top:10px}
+
+.icons{position:absolute;top:12px;left:4px;display:grid;grid-template-columns:repeat(2,96px);gap:12px 0}
+.icon{width:96px;color:var(--ink);text-decoration:none;padding:4px 2px;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;text-align:center;font:12px/16px var(--mono)}
+.icon svg,.icon img{width:48px;height:48px;flex:none;object-fit:contain}
+.icon span{padding:0 3px;overflow-wrap:anywhere}
+.icon.sel span{background:var(--brand-red);color:var(--brand-red-ink)}
+.win .icon{font-family:var(--sans)}
+
+/* windows */
+.win{position:absolute;width:min(520px,calc(100vw - 32px));height:min(540px,calc(100vh - 120px));display:flex;flex-direction:column;background:var(--window-bg);box-shadow:var(--shadow-window);animation:pop .14s ease-out}
+@keyframes pop{from{transform:scale(.96);opacity:0}}
+@media (prefers-reduced-motion:reduce){.win{animation:none}}
+.bar{height:48px;flex:none;display:flex;align-items:center;gap:10px;padding:0 16px;background:var(--brand-red);color:var(--brand-red-ink);cursor:grab;touch-action:none;user-select:none}
+.bar h2{flex:1;margin:0;font:400 16px var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctl{width:24px;height:24px;flex:none;display:grid;place-items:center;padding:0;border:0;background:var(--control-bg);color:var(--ink);box-shadow:var(--shadow-control);cursor:pointer}
+.ctl:active{transform:translate(-2px,2px);box-shadow:-2px 2px 0 var(--shadow-ink)}
+.ctl:disabled{color:#b5b5b5;cursor:default}
+.ctl svg{width:14px;height:14px}
+.body{flex:1;overflow:auto;padding:12px 16px}
+.grid{display:flex;flex-wrap:wrap;gap:12px 8px;align-content:flex-start}
+.empty{color:#555;font-size:14px;padding:8px}
+
+/* terminal */
+.win.term{background:var(--terminal-bg);color:var(--terminal-ink)}
+.term .bar{background:var(--terminal-bg);color:var(--terminal-ink);height:56px}
+.term .bar h2{font:18px var(--mono)}
+.term .x{background:none;box-shadow:none;color:var(--terminal-ink);width:32px;height:32px}
+.term .body{padding:8px 40px 32px 48px;font:13px/1.5 var(--mono);white-space:pre-wrap}
+.term a{color:inherit}
+.prompt{color:#bdbdbd}
+.caret{display:inline-block;width:.6em;height:1.1em;vertical-align:-2px;background:var(--terminal-ink);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* stack + image viewer */
+.chip{display:inline-flex;align-items:center;gap:8px;margin:0 8px 8px 0;padding:6px 10px;background:#fff;border:1.5px solid var(--ink);box-shadow:-3px 3px 0 var(--ink);font:13px var(--mono)}
+.chip i{width:10px;height:10px;background:var(--brand-red)}
+.used{font-size:13px;color:#555;margin:2px 0 14px}
+.viewer{display:grid;place-items:center;height:100%;background:#e9e9e9}
+.viewer img,.viewer svg{max-width:100%;max-height:100%;display:block}
+
+
+@media (max-width:700px){
+  body{overflow:auto}
+  .title{font-size:13px}
+  .topbar{padding:0 12px;grid-template-columns:auto 1fr auto;gap:12px}
+  .icons{grid-template-columns:repeat(4,minmax(0,1fr));left:8px;right:8px}
+  .icon{width:auto}
+  .wall{flex-direction:column;text-align:center}
+  .win{left:8px!important;right:14px;top:auto!important;width:auto;height:70vh;position:fixed;bottom:16px}
+  .bar{cursor:default}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <span class="clock" id="clock">--:--</span>
+  <span class="title">Kauê Anjos Desktop - Aquiles</span>
+  <button class="badge" id="badge" aria-label="Menu do sistema" aria-haspopup="true" aria-expanded="false"></button>
+</header>
+
+<div class="menu" id="menu" hidden role="menu">
+  <button type="button" id="m-bio" role="menuitem">Quem sou eu</button>
+  <button type="button" id="m-gh" role="menuitem">Abrir meu GitHub</button>
+</div>
+<main class="desktop" id="desktop">
+  <div class="wallpaper" aria-hidden="true"><div class="wall" id="wall"></div></div>
+  <nav class="icons" id="icons" aria-label="Área de trabalho"></nav>
+</main>
+
+<script src="emblems.js"></script>
+<script>
+{
+/* ============ CONTEÚDO — edite aqui ============ */
+const GH = "https://github.com/Kaue2";
+const ME = {
+  github: GH,
+  linkedin: "https://linkedin.com/in/kaue-anjos",
+  bio: `Oi, eu sou o Kauê dos Anjos.
+
+Engenheiro de software, especialista em .NET e entusiasta de Rust e Go.
+
+Gosto de backend, sistemas distribuídos e de descer o nível: interpretadores, máquinas de Turing, sistemas operacionais e segurança de dados.
+
+Este desktop é o meu portfólio. Abra a pasta Projetos para ver o que já construí; cada projeto tem uma descrição, as tecnologias e o link para o código.`
+};
+
+const PROJECTS = [
+  { name: "Price Crawler", repo: "Price_crawler",
+    about: `Arquitetura de microsserviços orientada a eventos.
+
+Um crawler em Python coleta os dados automaticamente e um módulo de ETL de alta performance em Rust processa tudo, com os serviços conversando via RabbitMQ.`,
+    stack: ["Rust", "Python", "Go", "RabbitMQ"] },
+  { name: "Encurtador de URL", repo: "Encurtador_url",
+    about: `Serviço de encurtamento de URLs em Go: recebe uma URL longa e devolve uma versão curta e amigável.
+
+PostgreSQL guarda os dados e o Redis funciona como cache das URLs mais acessadas, mantendo a latência baixa e aliviando o banco.`,
+    stack: ["Go", "PostgreSQL", "Redis", "Docker"] },
+  { name: "Sistema TIC", repo: "Sistema-TIC",
+    about: `Monorepo com banco, backend, frontend e infraestrutura local.
+
+API em ASP.NET Core com Onion Architecture, PostgreSQL com migrations e seeds versionados, e um frontend React com Vite e Tailwind para autenticação, membros, trilhas, documentos e relatórios.`,
+    stack: ["C#", "ASP.NET Core", "PostgreSQL", "React", "TypeScript", "Tailwind CSS", "Docker"] },
+  { name: "Data Visualization", repo: "Data_visualization",
+    about: `Backend em ASP.NET Core e Entity Framework para gerenciar conjuntos de dados complexos, com consultas LINQ otimizadas e modelagem de dados eficiente.`,
+    stack: ["C#", "ASP.NET Core", "Entity Framework"] },
+  { name: "MT-rust", repo: "MT-rust",
+    about: `Simulador de Máquina de Turing em Rust, como ferramenta de linha de comando.
+
+Lê a definição do autômato de um arquivo de texto e mostra a fita e o estado passo a passo. No roadmap: várias máquinas num único setup e máquinas não determinísticas usando threads do Rust para explorar os caminhos em paralelo.`,
+    stack: ["Rust"] },
+  { name: "Neander Interpreter", repo: "neander_interpreter",
+    about: `Um interpretador para os binários gerados pelo Neander, o computador hipotético usado no ensino de arquitetura de computadores.`,
+    stack: ["Rust"] },
+  { name: "zig_so", repo: "zig_so",
+    about: `Tutorial de como construir um sistema operacional em mil linhas, traduzido para Zig.`,
+    stack: ["Zig"] },
+  { name: "Esteganografia", repo: "Esteganografia",
+    about: `Projeto de esteganografia em C: esconder dados dentro de outros arquivos, trabalhando com manipulação de memória e segurança de dados.`,
+    stack: ["C"] },
+  { name: "Crafting Interpreters", repo: "crafting_interpreters_java",
+    about: `Seguindo o livro Crafting Interpreters para criar meu primeiro interpretador, em Java.`,
+    stack: ["Java"] },
+  { name: "Agentes LLM", repo: "senac-agentes-llm-lkfc",
+    about: `Projeto em grupo: permitir que gestores de uma rede de farmácias respondam, em linguagem natural, perguntas de negócio que hoje exigem cruzar vendas, estoque e preço regulado em vários relatórios.
+
+Documenta avaliações (golden dataset e juiz), model card e controles de segurança.`,
+    stack: ["Python", "OpenAI", "SQLite"] },
+  { name: "Battleship Solitaire", repo: "jogo-NP",
+    about: `Projeto em grupo de Complexidade de Algoritmos: estudo do Battleship Solitaire (Batalha Naval Solitária), um quebra-cabeça NP-completo, e a sua resolução como problema de satisfação de restrições.`,
+    stack: ["Python"] },
+  { name: "Bitcoin: análise temporal", repo: "Bitcoin-analise-temporal",
+    about: `Análise de série temporal do preço diário do Bitcoin (BTC-USD), com dados do Yahoo Finance coletados via yfinance e explorados no Jupyter Lab.`,
+    stack: ["Python", "Jupyter"] }
+].map(p => ({ images: [], ...p, github: `${GH}/${p.repo}` }));
+/* images: lista de { name: "tela-1.png", src: "data:image/png;base64,..." } */
+/* ================================================ */
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const slug = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+
+/* Ícones: PNGs do seu Figma em icons/. Para usar o logo oficial do GitHub, salve-o como icons/github.png. */
+const IMG = (src, fb) => `<img src="${src}" alt=""${fb ? ` onerror="this.outerHTML=ICON_FALLBACK[\'${fb}\']"` : ""}>`;
+const ICON = {
+  folder_svg: `<svg viewBox="0 0 48 48" shape-rendering="crispEdges"><path d="M4 7h15l3 3h21v32H4z" fill="#ffc61a" stroke="#000" stroke-width="2"/><path d="M9 11h33v8H9z" fill="#fff" stroke="#000" stroke-width="1.5"/><path d="M11 14h30v8H11z" fill="#fff" stroke="#000" stroke-width="1.5"/><path d="M4 19h12l2-3h26v26H4z" fill="#ffc61a" stroke="#000" stroke-width="2"/><path d="M40 30v9" stroke="#000" stroke-width="2"/></svg>`,
+  note_svg: `<svg viewBox="0 0 48 48" shape-rendering="crispEdges"><rect x="8" y="6" width="32" height="38" fill="#fbe7cf" stroke="#d98a4a" stroke-width="2"/><rect x="18" y="3" width="12" height="6" fill="#d9d9d9" stroke="#8a8a8a" stroke-width="1.5"/><path d="M13 14h22M13 18h18M13 22h22M13 26h16M13 30h22M13 34h20M13 38h14" stroke="#444" stroke-width="2"/></svg>`,
+  repo_svg: `<svg viewBox="0 0 48 48" shape-rendering="crispEdges"><rect x="4" y="4" width="40" height="40" fill="#111" stroke="#000" stroke-width="2"/><path d="M19 16l-8 8 8 8M29 16l8 8-8 8M26 13l-4 22" fill="none" stroke="#fff" stroke-width="3"/></svg>`,
+  image: `<svg viewBox="0 0 48 48" shape-rendering="crispEdges"><rect x="5" y="8" width="38" height="32" fill="#fff" stroke="#000" stroke-width="2"/><rect x="9" y="12" width="30" height="20" fill="#cfe3f2"/><path d="M9 32l9-10 7 7 5-5 9 8z" fill="#3f7a4a"/><rect x="30" y="15" width="5" height="5" fill="#ffc61a"/></svg>`,
+  tech: t => `<svg viewBox="0 0 48 48" shape-rendering="crispEdges"><path d="M10 4h20l8 8v32H10z" fill="#fff" stroke="#000" stroke-width="2"/><path d="M30 4v8h8" fill="none" stroke="#000" stroke-width="2"/><rect x="10" y="26" width="28" height="14" fill="#a22a26"/><text x="24" y="36.5" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" font-weight="700" fill="#fff">${esc(t.slice(0,3).toUpperCase())}</text></svg>`
+};
+ICON.folder = IMG("icons/folder.png");
+ICON.note = IMG("icons/notes.png");
+ICON.repo = IMG("icons/github.png", "repo");
+window.ICON_FALLBACK = { repo: ICON.repo_svg };
+const SVG_BACK = `<svg viewBox="0 0 16 16"><path d="M14 8H3M7 3.5L2.5 8 7 12.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>`;
+const SVG_FWD = `<svg viewBox="0 0 16 16"><path d="M2 8h11M9 3.5L13.5 8 9 12.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>`;
+const SVG_X = `<svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3L3 13" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>`;
+
+/* ---------- sistema de arquivos virtual ---------- */
+const allStack = [...new Set(PROJECTS.flatMap(p => p.stack))].sort((a,b)=>a.localeCompare(b,"pt-BR"));
+const projectNode = p => ({ type:"folder", title:p.name, items:[
+  { label:"Tecnologias", icon:"folder", open:{ type:"stack", title:`${p.name} · Tecnologias`, stack:p.stack } },
+  { label:"imagens", icon:"folder", open:{ type:"folder", title:`${p.name} · imagens`,
+      items:p.images.map(im => ({ label:im.name, icon:"image", open:{ type:"image", title:im.name, src:im.src } })) } },
+  { label:"Sobre", icon:"note", open:{ type:"terminal", title:`~/${slug(p.name)}/sobre`, text:p.about, link:p.github } },
+  { label:"Github", icon:"repo", href:p.github }
+]});
+const DESKTOP = [
+  { label:"Projetos", icon:"folder", open:{ type:"folder", title:"Projetos",
+      items:PROJECTS.map(p => ({ label:p.name, icon:"folder", open:projectNode(p) })) } },
+  { label:"Tecnologias", icon:"folder", open:{ type:"stack", title:"Tecnologias", stack:allStack, all:true } },
+  { label:"Quem sou eu", icon:"note", open:{ type:"terminal", title:"~/quem-sou-eu", text:ME.bio, link:ME.github, extra:{ href:ME.linkedin, label:"LinkedIn" } } },
+  { label:"Github", icon:"repo", href:ME.github }
+];
+
+const iconHTML = (it, i) => it.href
+  ? `<a class="icon" href="${esc(it.href)}" target="_blank" rel="noopener" data-i="${i}">${ICON[it.icon]}<span>${esc(it.label)}</span></a>`
+  : `<button class="icon" type="button" data-i="${i}">${typeof ICON[it.icon]==="function"?ICON[it.icon](it.label):ICON[it.icon]}<span>${esc(it.label)}</span></button>`;
+
+/* abrir com duplo clique (mouse) ou toque/Enter */
+const coarse = matchMedia("(pointer:coarse)").matches;
+function wireIcons(root, items, onOpen){
+  root.innerHTML = items.map(iconHTML).join("");
+  root.querySelectorAll(".icon").forEach(el => {
+    const it = items[+el.dataset.i];
+    el.addEventListener("click", e => {
+      root.querySelectorAll(".sel").forEach(s => s.classList.remove("sel"));
+      el.classList.add("sel");
+      if (it.href) return;
+      if (coarse || e.detail === 0) onOpen(it.open);
+    });
+    el.addEventListener("dblclick", () => { if (!it.href) onOpen(it.open); });
+  });
+}
+
+/* ---------- janelas ---------- */
+const desk = document.getElementById("desktop");
+let z = 10, count = 0;
+const wins = new Map();
+
+function focusWin(w){ w.style.zIndex = ++z; }
+
+function openWindow(node){
+  const key = node.title;
+  if (wins.has(key)) { focusWin(wins.get(key).el); return; }
+  const isTerm = node.type === "terminal";
+  const w = document.createElement("section");
+  w.className = "win" + (isTerm ? " term" : "");
+  w.setAttribute("role","dialog"); w.setAttribute("aria-label", node.title);
+  const off = (count++ % 6) * 28;
+  const dw = desk.clientWidth, dh = desk.clientHeight;
+  w.style.left = Math.max(12, Math.min(dw - 540, dw * .28 + off)) + "px";
+  w.style.top = Math.max(12, Math.min(dh - 560, 40 + off)) + "px";
+  w.innerHTML = isTerm
+    ? `<div class="bar"><h2></h2><button class="ctl x" data-a="close" aria-label="Fechar">${SVG_X}</button></div><div class="body"></div>`
+    : `<div class="bar"><h2></h2><button class="ctl" data-a="back" aria-label="Voltar">${SVG_BACK}</button><button class="ctl" data-a="fwd" aria-label="Avançar">${SVG_FWD}</button><button class="ctl" data-a="close" aria-label="Fechar">${SVG_X}</button></div><div class="body"></div>`;
+  desk.appendChild(w);
+  const state = { el:w, hist:[node], pos:0, key };
+  wins.set(key, state);
+  render(state);
+  focusWin(w);
+  w.addEventListener("pointerdown", () => focusWin(w));
+  w.querySelector(".bar").addEventListener("click", e => {
+    const a = e.target.closest("[data-a]")?.dataset.a;
+    if (a === "close") { w.remove(); wins.delete(state.key); }
+    if (a === "back" && state.pos > 0) { state.pos--; render(state); }
+    if (a === "fwd" && state.pos < state.hist.length - 1) { state.pos++; render(state); }
+  });
+  w.addEventListener("keydown", e => { if (e.key === "Escape") w.querySelector('[data-a="close"]').click(); });
+  drag(w);
+  w.querySelector('[data-a="close"]').focus({ preventScroll:true });
+}
+
+function navigate(state, node){
+  if (node.type === "terminal" || node.type === "image") { openWindow(node); return; }
+  state.hist = state.hist.slice(0, state.pos + 1); state.hist.push(node); state.pos++;
+  wins.delete(state.key); state.key = node.title + "#" + Math.random(); wins.set(state.key, state);
+  render(state);
+}
+
+function render(state){
+  const node = state.hist[state.pos], w = state.el, body = w.querySelector(".body");
+  w.querySelector("h2").textContent = node.type === "terminal" ? `Terminal  ${node.title}` : node.title;
+  w.setAttribute("aria-label", node.title);
+  const b = w.querySelector('[data-a="back"]'), f = w.querySelector('[data-a="fwd"]');
+  if (b) { b.disabled = state.pos === 0; f.disabled = state.pos >= state.hist.length - 1; }
+  body.scrollTop = 0;
+  if (node.type === "folder") {
+    if (!node.items.length) { body.innerHTML = `<p class="empty">Pasta vazia.</p>`; return; }
+    body.innerHTML = `<div class="grid"></div>`;
+    wireIcons(body.firstChild, node.items, n => navigate(state, n));
+  } else if (node.type === "stack") {
+    body.innerHTML = `<div class="grid"></div>`;
+    wireIcons(body.firstChild, node.stack.map(t => ({ label:t, icon:"tech", open:{ type:"stack-item", title:t } })),
+      n => { const used = PROJECTS.filter(p => p.stack.includes(n.title)).map(p => p.name);
+             navigate(state, { type:"tech", title:n.title, used }); });
+  } else if (node.type === "tech") {
+    body.innerHTML = `<p class="chip"><i></i>${esc(node.title)}</p><p class="used">Usado em:</p><div class="grid"></div>`;
+    wireIcons(body.querySelector(".grid"), node.used.map(name => ({ label:name, icon:"folder", open:projectNode(PROJECTS.find(p=>p.name===name)) })), n => navigate(state, n));
+  } else if (node.type === "terminal") {
+    body.innerHTML = `<span class="prompt">$ cat ${esc(node.title.split("/").pop())}.txt</span>\n\n`;
+    const out = document.createElement("span"); body.appendChild(out);
+    const tail = document.createElement("span");
+    tail.innerHTML = `\n\n<a href="${esc(node.link)}" target="_blank" rel="noopener">→ ver no Github</a>${node.extra ? `\n<a href="${esc(node.extra.href)}" target="_blank" rel="noopener">→ ${esc(node.extra.label)}</a>` : ""}\n\n<span class="prompt">$ </span><span class="caret"></span>`;
+    const text = node.text;
+    if (matchMedia("(prefers-reduced-motion:reduce)").matches) { out.textContent = text; body.appendChild(tail); return; }
+    let i = 0; const step = () => { if (!w.isConnected) return; i = Math.min(text.length, i + 4); out.textContent = text.slice(0, i);
+      if (i < text.length) requestAnimationFrame(step); else body.appendChild(tail); };
+    step();
+  } else if (node.type === "image") {
+    body.style.padding = "0";
+    body.innerHTML = `<div class="viewer">${node.src ? `<img alt="${esc(node.title)}" src="${esc(node.src)}">` : ICON.image}</div>`;
+  }
+}
+
+function drag(w){
+  const bar = w.querySelector(".bar");
+  bar.addEventListener("pointerdown", e => {
+    if (e.target.closest("button") || matchMedia("(max-width:700px)").matches) return;
+    const sx = e.clientX - w.offsetLeft, sy = e.clientY - w.offsetTop;
+    bar.setPointerCapture(e.pointerId); bar.style.cursor = "grabbing";
+    const move = ev => {
+      const maxX = desk.clientWidth - 80, maxY = desk.clientHeight - 48;
+      w.style.left = Math.min(maxX, Math.max(-w.offsetWidth + 80, ev.clientX - sx)) + "px";
+      w.style.top = Math.min(maxY, Math.max(0, ev.clientY - sy)) + "px";
+    };
+    const up = () => { bar.removeEventListener("pointermove", move); bar.style.cursor = ""; };
+    bar.addEventListener("pointermove", move);
+    bar.addEventListener("pointerup", up, { once:true });
+    bar.addEventListener("pointercancel", up, { once:true });
+  });
+}
+
+/* ---------- desktop + relógio ---------- */
+wireIcons(document.getElementById("icons"), DESKTOP, openWindow);
+desk.addEventListener("pointerdown", e => { if (e.target === desk || e.target.closest(".wallpaper")) document.querySelectorAll(".sel").forEach(s => s.classList.remove("sel")); });
+/* ---------- papéis de parede + menu do sistema ---------- */
+const wallEl = document.getElementById("wall"), badge = document.getElementById("badge"), menu = document.getElementById("menu");
+wallEl.innerHTML = `<div class="art">${BOW()}</div><div><b>Kauê Anjos</b><small>engenheiro de software</small></div>`;
+badge.innerHTML = BOW();
+function toggleMenu(open = menu.hidden){ menu.hidden = !open; badge.setAttribute("aria-expanded", open); if (open) menu.querySelector("button").focus(); }
+badge.addEventListener("click", e => { e.stopPropagation(); toggleMenu(); });
+document.addEventListener("click", e => { if (!menu.hidden && !menu.contains(e.target)) toggleMenu(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !menu.hidden) { toggleMenu(false); badge.focus(); } });
+document.getElementById("m-bio").addEventListener("click", () => { toggleMenu(false); openWindow(DESKTOP[2].open); });
+document.getElementById("m-gh").addEventListener("click", () => { toggleMenu(false); const a = document.createElement("a"); a.href = GH; a.target = "_blank"; a.rel = "noopener"; a.click(); });
+
+const clock = document.getElementById("clock");
+const tick = () => { clock.textContent = new Date().toLocaleTimeString("pt-BR", { hour:"2-digit", minute:"2-digit" }); };
+tick(); setInterval(tick, 10000);
+}
+</script>
+</body>
+</html>
